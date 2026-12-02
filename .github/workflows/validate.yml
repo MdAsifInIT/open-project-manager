@@ -1,0 +1,28 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: JSON parses
+        run: for f in .claude-plugin/*.json .codex-plugin/plugin.json .antigravity-plugin/plugin.json .agents/plugins/marketplace.json; do jq -e . "$f" > /dev/null || exit 1; done
+      - name: Versions match
+        run: |
+          n=$(jq -r .version .claude-plugin/plugin.json .codex-plugin/plugin.json .antigravity-plugin/plugin.json | sort -u | wc -l)
+          [ "$n" -eq 1 ] || { echo "plugin.json versions differ"; exit 1; }
+      - name: No root plugin.json
+        run: test ! -e plugin.json
+      - name: Skill name matches directory
+        run: |
+          for d in skills/*/; do
+            n=$(basename "$d")
+            grep -qx "name: $n" "$d/SKILL.md" || { echo "$d: name must be $n"; exit 1; }
+          done

@@ -1,4 +1,6 @@
-# Project Specification
+# Specification
+
+Source of truth for what the project is and why. Update this first when requirements change.
 
 ## Problem
 
@@ -18,14 +20,10 @@ Not established yet.
 
 ## Architecture & Data Flow
 
-### Components
-Not established yet.
-
-### State & Storage
-Not established yet.
-
-### External Integrations
-None.
+- **Stack:** Not established yet.
+- **Components:** Not established yet.
+- **State & Storage:** Not established yet.
+- **External Integrations:** None.
 
 ## Non-Goals
 
@@ -34,7 +32,3 @@ None.
 ## Acceptance Criteria
 
 - [ ] Define an observable pass/fail outcome.
-
-## Unresolved Questions
-
-None.

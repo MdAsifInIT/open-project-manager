@@ -1,0 +1,16 @@
+{
+  "name": "open-project-manager",
+  "owner": {
+    "name": "MdAsifInIT",
+    "url": "https://github.com/MdAsifInIT"
+  },
+  "description": "Markdown-driven project lifecycle skills for AI coding agents.",
+  "plugins": [
+    {
+      "name": "open-project-manager",
+      "source": "./",
+      "description": "Portable, markdown-driven AI project management and workflow plugin.",
+      "category": "productivity"
+    }
+  ]
+}

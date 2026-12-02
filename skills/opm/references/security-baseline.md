@@ -1,10 +1,8 @@
-# OPM Security Baseline & Governance
+# Security Baseline
 
-Automated repository scanning and security controls.
+A leaked secret always blocks. Other missing controls are reported as review findings and listed in the PR; they block only if the project's `AGENTS.md` says so (write that outside the OPM block, which init may refresh).
 
-## Standards
-
-1. **Secret Protection:** Never commit tokens, credentials, or `.env` files. Enable GitHub secret scanning and push protection.
-2. **Dependency Management:** Configure Dependabot or Renovate for all package ecosystems. Enable Dependency Review on PRs.
-3. **Static Analysis (SAST):** Run CodeQL and strict linter/typecheck gates in CI.
-4. **Security Exceptions:** Document any deferred CVE with rationale, compensating controls, owner, and expiry date.
+1. **Secrets:** No tokens, credentials, or `.env` files committed. Secret scanning and push protection on.
+2. **Dependencies:** Dependabot or Renovate for every ecosystem; Dependency Review on PRs.
+3. **SAST:** CodeQL plus strict lint/typecheck gates in CI.
+4. **Exceptions:** Each deferred CVE needs rationale, compensating controls, owner, and expiry.

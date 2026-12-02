@@ -1,18 +1,15 @@
 {
   "name": "open-project-manager",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Portable, markdown-driven AI project management and workflow plugin.",
   "author": {
     "name": "MdAsifInIT",
     "url": "https://github.com/MdAsifInIT"
   },
+  "homepage": "https://github.com/MdAsifInIT/open-project-manager",
   "repository": "https://github.com/MdAsifInIT/open-project-manager",
   "license": "MIT",
-  "keywords": [
-    "project-management",
-    "workflow",
-    "markdown"
-  ],
+  "keywords": ["project-management", "workflow", "markdown"],
   "skills": "./skills/",
   "interface": {
     "displayName": "Open Project Manager",
@@ -20,12 +17,14 @@
     "longDescription": "Initialize, plan, execute, and review AI-assisted development projects with portable Markdown workflows.",
     "developerName": "MdAsifInIT",
     "category": "Productivity",
-    "capabilities": [],
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/MdAsifInIT/open-project-manager",
     "defaultPrompt": [
       "Initialize project management for this repository.",
       "Create a phased implementation plan for this project.",
       "Review this project's current implementation status."
     ],
+    "brandColor": "#18181B",
     "composerIcon": "./assets/icon.svg",
     "logo": "./assets/icon.svg"
   }

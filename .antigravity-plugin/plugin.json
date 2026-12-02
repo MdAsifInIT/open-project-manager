@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "open-project-manager",
+  "displayName": "Open Project Manager",
+  "version": "1.2.0",
+  "description": "Markdown-driven project lifecycle for AI agents: bootstrap specs, roadmaps, plan phases with approval gates, execute minimal changes, and verify PR readiness.",
+  "logo": "assets/icon.svg",
+  "author": {
+    "name": "MdAsifInIT",
+    "url": "https://github.com/MdAsifInIT"
+  },
+  "homepage": "https://github.com/MdAsifInIT/open-project-manager",
+  "repository": "https://github.com/MdAsifInIT/open-project-manager",
+  "license": "MIT",
+  "keywords": ["project-management", "workflow", "markdown"],
+  "suggestedPrompts": [
+    "Initialize project management for this repository.",
+    "Create a phased implementation plan for this project.",
+    "Review this project's current implementation status."
+  ]
+}

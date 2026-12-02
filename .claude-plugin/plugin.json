@@ -1,0 +1,14 @@
+{
+  "name": "open-project-manager",
+  "displayName": "Open Project Manager",
+  "version": "1.2.0",
+  "description": "Portable, markdown-driven AI project management and workflow plugin.",
+  "author": {
+    "name": "MdAsifInIT",
+    "url": "https://github.com/MdAsifInIT"
+  },
+  "homepage": "https://github.com/MdAsifInIT/open-project-manager",
+  "repository": "https://github.com/MdAsifInIT/open-project-manager",
+  "license": "MIT",
+  "keywords": ["project-management", "workflow", "markdown"]
+}

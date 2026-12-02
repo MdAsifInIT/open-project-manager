@@ -1,102 +1,85 @@
 ---
 name: opm
-description: >-
-  Initialize, plan, execute, and validate AI-assisted development projects.
-  Bootstrap planning documents in .opm/, manage phased implementation,
-  and validate pull requests. Invoke with $opm.
+description: Markdown-driven project lifecycle manager. Use to init (bootstrap AGENTS.md + .opm/ planning docs), plan (phased plan with approval gate), execute (implement an approved phase), review (verify PR merge readiness), or advance (close a phase and start the next) in a repository.
 ---
 
 # opm
 
-OPM is a markdown-driven project lifecycle manager enforcing quality standards and verified execution.
+`templates/` and `references/` are relative to this skill's directory. Other paths are relative to the repository root: `git rev-parse --show-toplevel`, else the current directory.
 
-## Initialization Contract
+## Sources of truth
 
-`plan` and `execute` require `AGENTS.md`, `.opm/SPEC.md`, `.opm/ROADMAP.md`, and `.opm/TASKS.md`. If any are missing, stop and direct the user to run `$opm init`; do not initialize implicitly.
+Each fact has one home; other files link to it, never copy it.
 
-## Action Modes
+| File | Owns |
+| --- | --- |
+| `AGENTS.md` (OPM block) | Working rules (incl. the pass rule), Verified Commands, doc links |
+| `.opm/SPEC.md` | Problem, users, behavior, architecture, acceptance criteria |
+| `.opm/ROADMAP.md` | Phase order, outcomes, exit criteria, phase status |
+| `.opm/TASKS.md` | Active phase tasks, `**State:**`, Evidence (check results, review base) |
+| `.opm/MAP.md`, `.opm/ANSWERS.md` | Open questions and decisions, created on demand ([references/wayfinder.md](references/wayfinder.md)) |
 
-1. **`init`**: Bootstrap `.opm/` and root `AGENTS.md` in a repository.
-2. **`plan`**: Create a verified phased implementation plan.
-3. **`execute`**: Implement an approved phase with minimal changes.
-4. **`review`**: Run uncommitted review loop and verify PR merge readiness.
+**Placeholder:** `Not established yet` or a template `Define …` line. Unavailable optional values are `None` (not a placeholder).
 
----
+## Phase state
 
-## 1. Init (`init`)
+`.opm/TASKS.md` has exactly one `**State:**` line. Allowed transitions:
 
-1. **Inspect repository state:**
-   ```bash
-   git rev-parse --is-inside-work-tree
-   ```
-   - If this succeeds, inspect `git status --short` and `git branch --show-current`.
-   - If it fails, continue without Git; never run `git init` without explicit permission.
-2. **Detect environment:**
-   - Detect project toolchains and package managers.
-3. **Gather project requirements:** Solicit purpose, target users, constraints, and intended stack/architecture.
-   - For an empty repository, ask for any known setup, lint, test, build, and run commands.
-   - Write `Not established yet` for commands that do not exist; never invent commands.
-4. **Stamp project instructions and planning documents:**
-   - Read from `templates/` (`AGENTS.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`).
-   - Fill in project details; remove instructional comments, ellipses, blank fields, and prompt placeholders.
-   - Write `Not established yet` for required unknowns and `None` for unavailable optional values.
-   - Embed quality pillars (LTS dependencies, minimal edits, UI integrity).
-   - Wrap the generated `## Open Project Manager` section with exact `<!-- OPM:START -->` and `<!-- OPM:END -->` markers.
-   - If root `AGENTS.md` is absent, create it from the marked template. If neither marker exists, append the marked block.
-   - If exactly one correctly ordered marker pair exists, replace only the content from the start marker through the end marker line, including its line ending when present, and preserve all content outside it exactly.
-   - If marker counts are anything other than zero each or one correctly ordered pair, stop without modifying `AGENTS.md` and report the malformed markers.
-   - Create missing `.opm` documents only. Preserve existing documents unless the user explicitly requests regeneration.
-5. **Write files:**
-   - `AGENTS.md` (repository root)
-   - `.opm/SPEC.md`
-   - `.opm/ROADMAP.md`
-   - `.opm/TASKS.md`
+| From | Action | Requires | To |
+| --- | --- | --- | --- |
+| `Draft` | plan | user approves the plan | `Approved` |
+| `Approved` | execute | acceptance criteria + gate pass | `Implemented` |
+| `Implemented` | review | merge gates pass | `Reviewed` |
+| `Reviewed` | advance | merged | next phase `Draft`, or `Done` if none |
+| `Approved` / `Implemented` / `Reviewed` | plan | user confirms re-plan | `Draft` |
+| `Done` | plan | user approves new phases | first new phase `Draft` |
 
----
+- **Pass** means the `AGENTS.md` pass rule. Record results in TASKS Evidence; an accepted `N/A` for a command that doesn't exist goes in Verified Commands.
+- ROADMAP status mirrors TASKS: the active phase is `Active`; closed phases are `Done`. Every state change updates both.
+- Missing, duplicate, or unknown `**State:**` → stop and report.
+- Wrong state for an action → stop and name the action that fits.
 
-## 2. Plan (`plan`)
+**Preconditions** (all actions except `init`): `AGENTS.md` with the OPM block, `.opm/SPEC.md`, `ROADMAP.md`, `TASKS.md`. Missing → stop and tell the user to run the opm `init` action. Never initialize implicitly.
 
-1. Enforce the initialization contract, then load root `AGENTS.md` and `.opm/` documents.
-2. If the problem space is ambiguous, consult [`references/wayfinder.md`](./references/wayfinder.md).
-3. Treat existing manifests and lockfiles as authoritative. For newly requested dependencies, choose compatible stable/LTS versions; never perform unrelated upgrades.
-4. Draft phase plan with acceptance criteria, automated checks, and manual validations.
-5. Set the active phase in `.opm/TASKS.md` to `**Approval:** Pending`, present the plan, and await explicit user approval.
-6. After explicit approval, set the marker to `**Approval:** Approved`.
+**Gate:** the Lint / Typecheck, Test, and Build / Run Verified Commands. To establish one still `Not established yet`: take it from the user or project manifests (e.g. `package.json` scripts), run it, and write it in once it succeeds. If none exists, propose `N/A: <reason>` for the user to accept. Ask before the first run of any repository command and before every Setup or side-effecting command (installs, migrations, deploys). Verify a long-running Run command by starting it, confirming it responds, and stopping it. Failures that predate the phase may be accepted by the user for that phase only: list them in Evidence; the command stays in Verified Commands.
 
----
+## init
 
-## 3. Execute (`execute`)
+1. Run `git rev-parse --is-inside-work-tree`. Inside Git: read `git status --short` and `git branch --show-current`. Outside: warn that review will be limited; never `git init` without permission.
+2. Detect toolchains, package managers, and commands documented in the repo.
+3. For docs being created, ask for purpose, target users, constraints, stack/architecture, known commands, and whether to tailor the default ROADMAP phases.
+4. Fill `templates/AGENTS.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md` with the answers; leave placeholders where unknown. Commands follow the Gate.
+5. Write `AGENTS.md` idempotently, carrying over filled Verified Commands from an existing OPM block, and matching the file's line endings:
+   - Symlink, or tracked as one (`git ls-files -s AGENTS.md` mode `120000`) → ask first.
+   - Absent → create from template.
+   - No markers → append the block on a new line after a blank line.
+   - Exactly one ordered `<!-- OPM:START -->` / `<!-- OPM:END -->` pair → replace from the start marker through the end-marker line (incl. its line ending); preserve everything else byte-for-byte.
+   - Any other marker state → stop, change nothing, report malformed markers.
+6. Claude Code reads `CLAUDE.md`, not `AGENTS.md`. Skip if `CLAUDE.md` (followed through symlinks) is `AGENTS.md` or contains `@AGENTS.md`, `@./AGENTS.md`, or the OPM block. If it is a symlink to another file, or tracked as one (`git ls-files -s CLAUDE.md` mode `120000`), don't edit it; warn that Claude Code won't load `AGENTS.md`. Otherwise create it containing `@AGENTS.md`, or append that line on a new line, matching the file's line endings.
+7. Create only missing `.opm/` docs. Preserve existing ones unless the user asks to regenerate.
 
-1. Enforce the initialization contract.
-2. Require the active phase marker in `.opm/TASKS.md` to be exactly `**Approval:** Approved`; stop for `Pending`, `Completed`, missing, or malformed values.
-3. Apply minimal changes only. No unsolicited refactors or unrelated dependency upgrades.
-4. Use repository-pinned dependencies and preserve UI layout.
-5. Run focused tests during iteration, then run full local test gate.
-6. Inspect `git diff` for stray edits and update task status.
-7. Set the marker to `**Approval:** Completed` only after all phase acceptance criteria pass.
+## plan
 
----
+1. `Draft` → continue. `Approved` / `Implemented` / `Reviewed` → ask before re-planning; re-planning clears Evidence except the review base. `Done` → add phases (step 4); the first new one becomes active.
+2. Load `AGENTS.md` and `.opm/`. SPEC Problem, Required Behavior, or Acceptance Criteria still placeholders → gather them from the user and update SPEC first.
+3. Changed requirements → update SPEC first; the plan follows SPEC. Ambiguity or open questions → [references/wayfinder.md](references/wayfinder.md).
+4. ROADMAP edits (add, reorder, change pending phases) need user approval; never alter `Done` phases.
+5. Write the active phase's tasks in TASKS: scope, acceptance criteria, automated and manual validation, no placeholders. Note known failing checks in Evidence. Present the plan; on explicit approval → `Approved`.
 
-## 4. Review (`review`)
+## execute
 
-1. Load [`references/pr-readiness.md`](./references/pr-readiness.md).
-2. Require a Git repository; otherwise report review as blocked.
-3. Resolve the base branch from Git metadata. Ask the user when it is ambiguous; never guess.
-4. Review all committed branch changes:
-   ```bash
-   codex review --base <base-branch>
-   ```
-5. If the working tree is dirty, also run `codex review --uncommitted`.
-6. Fix actionable findings; re-run the applicable reviews until clean.
-7. Verify hard merge gates (clean CI, tests passing, no leaked secrets).
-8. Output structured verification evidence. If Codex review is unavailable, report it as a blocker.
+1. Require State `Approved`. Any active task still holding placeholders → stop and suggest `plan`.
+2. Make minimal changes per the `AGENTS.md` rules.
+3. Run focused checks while iterating, then the full gate.
+4. With Git, inspect `git status --short` and `git diff HEAD` (when commits exist) for stray edits. Tick finished tasks; record results in Evidence.
+5. All acceptance criteria and gate pass → `Implemented`. Otherwise stay `Approved` and report what fails.
 
----
+## review
 
-## References
+Require State `Implemented`. Follow [references/pr-readiness.md](references/pr-readiness.md). Merge gates pass → `Reviewed`.
 
-- [Lifecycle (17 Steps)](./references/lifecycle.md)
-- [PR Readiness & Gates](./references/pr-readiness.md)
-- [Wayfinder (Ambiguity)](./references/wayfinder.md)
-- [Security Baseline](./references/security-baseline.md)
-- [Guardrails](./references/guardrails.md)
+## advance
+
+1. Require State `Reviewed`. Merged means the user confirms it; or, with Git, the tree is clean, the branch differs from `<base>`, Evidence shows commits ahead of the base at review, and `git branch --merged <base>` lists the branch. Without Git: a user-accepted `N/A`.
+2. Move the phase's tasks and Evidence under Completed Phases, keeping the single `**State:**` line and an empty Evidence in Active Phase.
+3. Next ROADMAP phase exists → make it active as `Draft` (update the Active Phase heading) and suggest `plan`. None → `Done`; report roadmap complete.
